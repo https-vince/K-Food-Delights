@@ -1,4 +1,7 @@
-<!-- index.html -->
+<?php
+session_start();
+include 'config.php';
+?>
 <!DOCTYPE html>
 <html lang="en">
   <head>
@@ -15,6 +18,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="css/logout.css" />
     <link
       href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Poppins:wght@400;600&display=swap"
       rel="stylesheet"
@@ -25,8 +29,10 @@
     />
     <link rel="stylesheet" href="css/style.css"/>
     <link rel="stylesheet" href="css/sigin.css"/>
+    <link rel="stylesheet" href="css/cart.css"/>
     <link rel="shortcut icon" href="../logo-tab-icon.ico" type="image/x-icon" />
     <title>K-Food Delight</title>
+    <script src="js/logout.js" defer></script>
   </head>
   <body>
     <div class="navbar">
@@ -40,6 +46,16 @@
             <li><a href="#product-section">Product</a></li>
             <!-- <li><a href="#faqs-section">FAQs</a></li> -->
             <li><a href="#contact-section">Contact</a></li>
+            <?php if (isset($_SESSION['user_id'])): ?>
+              <li class="profile-link"><a href="profile.php"><i class="fas fa-user"></i> Profile</a></li>
+              <li class="cart-icon" id="cart-icon">
+                <i class="fas fa-shopping-cart"></i>
+                <span class="cart-count" id="cart-count">0</span>
+              </li>
+              <li class="logout-link"><a href="#" onclick="showLogoutModal()"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            <?php else: ?>
+              <li class="profile-link"><a href="login.php"><i class="fas fa-sign-in-alt"></i> Login</a></li>
+            <?php endif; ?>
           </ul>
         </nav>
       </div>
@@ -100,39 +116,39 @@
           <div class="image-slider">
             <div class="slider-container">
               <div class="slide fade">
-                <img src="..resources/images/pastil.jpg" alt="Pastil" />
+                <img src="../resources/images/pastil.jpg" alt="Pastil" />
                 <div class="product-info">
                   <h3>Pastil</h3>
                   <p>Comes with different tastes!</p>
                   <span class="price">₱170.00</span>
-                  <a href="#" class="order-btn" onclick="openLoginModal()">Order Now</a>
+                  <button class="add-to-cart-btn" data-product-id="1">Add to Cart</button>
                 </div>
               </div>
               <div class="slide fade">
-                <img src="..resources/images/sushi.jpg" alt="Sushi" />
+                <img src="../resources/images/sushi.jpg" alt="Sushi" />
                 <div class="product-info">
                   <h3>Sushi</h3>
                   <p>Fresh and flavorful sushi!</p>
                   <span class="price">₱250.00</span>
-                  <a href="#" class="order-btn" onclick="openLoginModal()">Order Now</a>
+                  <button class="add-to-cart-btn" data-product-id="2">Add to Cart</button>
                 </div>
               </div>
               <div class="slide fade">
-                <img src="..resources/images/lasagna.jpg" alt="Lasagna" />
+                <img src="../resources/images/lasagna.jpg" alt="Lasagna" />
                 <div class="product-info">
                   <h3>Lasagna</h3>
                   <p>Filipino-style lasagna!</p>
                   <span class="price">₱300.00</span>
-                  <a href="#" class="order-btn" onclick="openLoginModal()">Order Now</a>
+                  <button class="add-to-cart-btn" data-product-id="3">Add to Cart</button>
                 </div>
               </div>
             </div>
 
-            <button class="slider-btn prev-button">
-              <i class="fas fa-chevron-left"></i>
+            <button class="slider-btn prev-button" aria-label="Previous slide">
+              <i class="fas fa-chevron-left" aria-hidden="true"></i>
             </button>
-            <button class="slider-btn next-button">
-              <i class="fas fa-chevron-right"></i>
+            <button class="slider-btn next-button" aria-label="Next slide">
+              <i class="fas fa-chevron-right" aria-hidden="true"></i>
             </button>
 
             <div class="dots-container"></div>
@@ -265,5 +281,128 @@ document.getElementById("signupForm").addEventListener("submit", function (e) {
     <script src="js/signin.js"></script>
     <script src="js/script.js"></script>
     
+  <!-- Order Modal -->
+  <div id="orderModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h2 style="margin-bottom: 20px;">Place Your Order</h2>
+      <form id="orderForm">
+        <div class="form-group">
+          <label for="customerName">Full Name:</label>
+          <input type="text" id="customerName" name="customerName" required>
+        </div>
+        <div class="form-group">
+          <label for="email">Email:</label>
+          <input type="email" id="email" name="email" required>
+        </div>
+        <div class="form-group">
+          <label for="phone">Phone:</label>
+          <input type="tel" id="phone" name="phone" required>
+        </div>
+        <div class="form-group">
+          <label for="address">Delivery Address:</label>
+          <textarea id="address" name="address" required></textarea>
+        </div>
+        <div class="form-group">
+          <label for="product">Product:</label>
+          <input type="text" id="product" name="product" readonly>
+        </div>
+        <div class="form-group">
+          <label for="quantity">Quantity:</label>
+          <input type="number" id="quantity" name="quantity" min="1" value="1" required>
+        </div>
+        <div class="form-group">
+          <label for="deliveryDate">Preferred Delivery Date:</label>
+          <input type="date" id="deliveryDate" name="deliveryDate" required>
+        </div>
+        <div class="form-group">
+          <label for="totalPrice">Total Price:</label>
+          <input type="text" id="totalPrice" name="totalPrice" readonly>
+        </div>
+        <button type="submit" class="submit-btn">Place Order</button>
+      </form>
+    </div>
+  </div>
+
+  <style>
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.5);
+    }
+
+    .modal-content {
+      background-color: #fff;
+      margin: 5% auto;
+      padding: 20px;
+      border-radius: 8px;
+      width: 80%;
+      max-width: 500px;
+      position: relative;
+    }
+
+    .close {
+      position: absolute;
+      right: 20px;
+      top: 10px;
+      font-size: 28px;
+      cursor: pointer;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+    }
+
+    .submit-btn {
+      background-color: #4CAF50;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .submit-btn:hover {
+      background-color: #45a049;
+    }
+  </style>
+
+    <!-- Cart Modal -->
+    <div id="cart-modal" class="modal">
+        <div class="cart-modal-content">
+            <span class="close" onclick="document.getElementById('cart-modal').style.display='none'">&times;</span>
+            <h2>Your Cart</h2>
+            <div id="cart-items"></div>
+            <div class="cart-footer">
+                <div class="cart-total">Total: <span id="cart-total">₱0.00</span></div>
+                <button class="checkout-btn" onclick="cart.checkout()">Proceed to Checkout</button>
+            </div>
+        </div>
+    </div>
+
+    <?php include 'includes/logout-modal.php'; ?>
+
+    <script src="js/slider.js"></script>
+    <script src="js/cart.js"></script>
   </body>
 </html>

@@ -2,7 +2,7 @@
 $host = "localhost";
 $user = "root"; // change if your phpMyAdmin user is different
 $password = ""; // default is empty for XAMPP
-$dbname = "kfood_db"; // replace with your actual DB name
+$dbname = "kfood_delights"; // replace with your actual DB name
 
 $conn = new mysqli($host, $user, $password, $dbname);
 
